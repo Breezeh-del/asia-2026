@@ -1,0 +1,237 @@
+@page
+@model IndexModel
+@inject Asia2026TravelHub.Services.ActivityGuideCatalog ActivityGuides
+@{
+    ViewData["Title"] = "Mi viaje";
+    var travel = Model.Travel;
+
+    string IconFor(string text)
+    {
+        var value = text.ToLowerInvariant();
+        if (value.Contains("muse") || value.Contains("gallery") || value.Contains("galer") || value.Contains("art ")) return "🏛️";
+        if (value.Contains("temple") || value.Contains("pagoda") || value.Contains("mausoleum") || value.Contains("tomb") || value.Contains("citadel") || value.Contains("imperial")) return "⛩️";
+        if (value.Contains("cafe") || value.Contains("coffee") || value.Contains("tea ") || value.Contains("té ")) return "☕";
+        if (value.Contains("comida") || value.Contains("cena") || value.Contains("pho") || value.Contains("ramen") || value.Contains("noodle") || value.Contains("izakaya")) return "🍜";
+        if (value.Contains("vuelo") || value.Contains("airport") || value.Contains("aeropuerto")) return "✈️";
+        if (value.Contains("tren") || value.Contains("metro") || value.Contains("jr/") || value.Contains("nex")) return "🚆";
+        if (value.Contains("grab") || value.Contains("taxi") || value.Contains("limousine") || value.Contains("private car")) return "🚕";
+        if (value.Contains("barca") || value.Contains("boat")) return "🛶";
+        if (value.Contains("beach") || value.Contains("playa") || value.Contains("costa")) return "🏖️";
+        if (value.Contains("tienda") || value.Contains("streetwear") || value.Contains("compras") || value.Contains("market")) return "🛍️";
+        if (value.Contains("fotograf")) return "📷";
+        if (value.Contains("noche") || value.Contains("bar ") || value.Contains("yokocho") || value.Contains("golden gai")) return "🌙";
+        if (value.Contains("bici") || value.Contains("bicicleta")) return "🚲";
+        if (value.Contains("park") || value.Contains("jard") || value.Contains("arroz") || value.Contains("mountain")) return "🌿";
+        return "◆";
+    }
+}
+
+<section id="inicio" class="hero searchable" data-search="asia 2026 vietnam taiwan tokio viaje">
+    <div class="hero-glow hero-glow-one"></div>
+    <div class="hero-glow hero-glow-two"></div>
+    <div class="eyebrow"><span></span> 03 — 26 JULIO 2026</div>
+    <h1>Tu aventura por<br /><em>Asia</em>, en el bolsillo.</h1>
+    <p>Vietnam · Taiwan · Tokio</p>
+    <div class="countdown-card">
+        <div><strong id="countdownDays">—</strong><span id="countdownLabel">días para despegar</span></div>
+        <div class="route-line"><i></i><i></i><i></i></div>
+        <div class="route-labels"><span>HAN</span><span>TPE</span><span>TYO</span></div>
+    </div>
+</section>
+
+<section class="section quick-section">
+    <div class="section-heading">
+        <div><span class="kicker">A mano</span><h2>Vista rápida</h2></div>
+        <span class="section-count">22 días</span>
+    </div>
+    <div class="quick-grid">
+        <a href="#itinerario" class="quick-card coral"><span>◫</span><strong>Itinerario</strong><small>Todo día a día</small></a>
+        <a href="#reservas" class="quick-card blue"><span>✈</span><strong>Reservas</strong><small>Vuelos y hoteles</small></a>
+        <a href="#gastos" class="quick-card gold"><span>€</span><strong>Presupuesto</strong><small><b id="remainingQuick">1.058,41 €</b> disponible</small></a>
+        <a href="#guia" class="quick-card green"><span>◎</span><strong>Descubrir</strong><small>Comida, arte y más</small></a>
+    </div>
+</section>
+
+<section class="section trip-overview">
+    <div class="section-heading"><div><span class="kicker">La ruta</span><h2>Tres mundos, un viaje</h2></div></div>
+    <div class="country-strip">
+        <article><span class="flag">🇻🇳</span><div><strong>Vietnam</strong><small>12 noches · 5 bases</small></div><b>04—16</b></article>
+        <article><span class="flag">🇹🇼</span><div><strong>Taiwan</strong><small>4 noches · Taipei</small></div><b>16—20</b></article>
+        <article><span class="flag">🇯🇵</span><div><strong>Tokio</strong><small>5 noches · Shinjuku</small></div><b>20—25</b></article>
+    </div>
+</section>
+
+<section id="itinerario" class="section page-section">
+    <div class="section-heading sticky-heading">
+        <div><span class="kicker">Día a día</span><h2>Itinerario</h2></div>
+        <button class="small-button" id="expandAllDays" type="button">Abrir todo</button>
+    </div>
+    <div class="filter-pills" data-filter-group="days">
+        <button class="active" data-filter="all" type="button">Todos</button>
+        <button data-filter="Vietnam" type="button">🇻🇳 Vietnam</button>
+        <button data-filter="Taiwan" type="button">🇹🇼 Taiwan</button>
+        <button data-filter="Japón" type="button">🇯🇵 Japón</button>
+    </div>
+    <div class="timeline" id="dayTimeline">
+        @for (var index = 0; index < travel.Days.Count; index++)
+        {
+            var day = travel.Days[index];
+            var countryClass = day.Country == "Vietnam" ? "vietnam" : day.Country == "Taiwan" ? "taiwan" : "japan";
+            <details class="day-card searchable @countryClass" data-country="@day.Country" data-search="@day.Title @day.Base @day.Transport @string.Join(" ", day.Groups.SelectMany(group => group.Items))" @(index == 0 ? "open" : null)>
+                <summary>
+                    <span class="timeline-dot"></span>
+                    <span class="day-number">DÍA @(index + 1)</span>
+                    <span class="day-title"><strong>@day.Title</strong><small>@day.Country · @day.Base</small></span>
+                    <span class="chevron">⌄</span>
+                </summary>
+                <div class="day-content">
+                    @if (!string.IsNullOrWhiteSpace(day.Transport))
+                    {
+                        <div class="transport-note"><span>↗</span><p><strong>Logística</strong>@day.Transport</p></div>
+                    }
+                    @foreach (var group in day.Groups)
+                    {
+                        <div class="day-group">
+                            <h3>@(group.Title.Contains("alternativa", StringComparison.OrdinalIgnoreCase) ? "Plan B" : group.Title)</h3>
+                            <ul>
+                                @foreach (var item in group.Items)
+                                {
+                                    var activityGuide = ActivityGuides.Find(item);
+                                    <li class="activity-item">
+                                        @if (activityGuide is not null)
+                                        {
+                                            <details class="activity-guide" data-overview="@activityGuide.Overview" data-highlights="@System.Text.Json.JsonSerializer.Serialize(activityGuide.Highlights)">
+                                                <summary aria-label="Desplegar información sobre @item">
+                                                    <span class="item-icon">@IconFor(item)</span>
+                                                    <span class="activity-label">@item</span>
+                                                    <span class="activity-toggle">⌄</span>
+                                                </summary>
+                                            </details>
+                                        }
+                                        else
+                                        {
+                                            <div class="activity-main"><span class="item-icon">@IconFor(item)</span><span>@item</span></div>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </details>
+        }
+    </div>
+</section>
+
+<section id="reservas" class="section page-section">
+    <div class="section-heading"><div><span class="kicker">Confirmado</span><h2>Reservas</h2></div></div>
+    <div class="segmented" data-tab-group="bookings">
+        <button class="active" data-tab="flights" type="button">✈ Vuelos</button>
+        <button data-tab="hotels" type="button">⌂ Hoteles</button>
+        <button data-tab="transport" type="button">↗ Traslados</button>
+    </div>
+    <div class="tab-panel active" data-panel="flights">
+        @if (travel.Flights?.Rows is not null)
+        {
+            @foreach (var row in travel.Flights.Rows)
+            {
+                <article class="booking-card searchable" data-search="@string.Join(" ", row)">
+                    <div class="booking-icon">✈</div>
+                    <div class="booking-main"><span>@row[0]</span><strong>@row[1]</strong><small>@row[2] · @row[3]</small><p>@row[4]</p></div>
+                </article>
+            }
+        }
+    </div>
+    <div class="tab-panel" data-panel="hotels">
+        @if (travel.Hotels?.Rows is not null)
+        {
+            @foreach (var row in travel.Hotels.Rows)
+            {
+                <article class="booking-card searchable" data-search="@string.Join(" ", row)">
+                    <div class="booking-icon hotel">⌂</div>
+                    <div class="booking-main"><span>@row[0] · @row[3]</span><strong>@row[1]</strong><small>@row[2]</small><p>@row[4]</p></div>
+                    <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(row[1] + " " + row[2])" target="_blank" rel="noopener">Mapa ↗</a>
+                </article>
+            }
+        }
+    </div>
+    <div class="tab-panel" data-panel="transport">
+        @if (travel.PendingTransport?.Rows is not null)
+        {
+            @foreach (var row in travel.PendingTransport.Rows)
+            {
+                var needsBooking = row[3].StartsWith("Si", StringComparison.OrdinalIgnoreCase) || row[3].StartsWith("Sí", StringComparison.OrdinalIgnoreCase);
+                <article class="transport-card searchable" data-search="@string.Join(" ", row)">
+                    <span class="status-dot @(needsBooking ? "pending" : "ready")"></span>
+                    <div><small>@row[0] · @(needsBooking ? "RESERVAR" : "SOBRE LA MARCHA")</small><strong>@row[1]</strong><p>@row[2] — @row[4]</p></div>
+                </article>
+            }
+        }
+    </div>
+</section>
+
+<section id="gastos" class="section page-section">
+    <div class="section-heading"><div><span class="kicker">Control</span><h2>Presupuesto</h2></div></div>
+    <div class="budget-card">
+        <div class="budget-top"><span>Disponible ahora</span><strong id="remainingBudget">1.058,41 €</strong></div>
+        <div class="budget-bar"><i id="budgetProgress"></i></div>
+        <div class="budget-stats"><span><b>3.000,00 €</b>Presupuesto</span><span><b>1.941,59 €</b>Comprometido</span><span><b id="spentTrip">0,00 €</b>Gastos añadidos</span></div>
+    </div>
+    <button class="primary-button" id="addExpenseButton" type="button"><span>＋</span>Añadir gasto rápido</button>
+    <div class="expense-list" id="expenseList">
+        <div class="empty-state"><span>€</span><strong>Aún no hay gastos del viaje</strong><p>Los gastos que añadas se guardan en este dispositivo.</p></div>
+    </div>
+</section>
+
+<dialog id="expenseDialog">
+    <form id="expenseForm" method="dialog">
+        <div class="dialog-head"><div><span class="kicker">Nuevo</span><h2>Añadir gasto</h2></div><button value="cancel" aria-label="Cerrar">×</button></div>
+        <label>Descripción<input name="description" required maxlength="80" placeholder="Ej. Cena en Hanoi" /></label>
+        <div class="form-row">
+            <label>Importe (€)<input name="amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" /></label>
+            <label>Fecha<input name="date" required type="date" /></label>
+        </div>
+        <label>Categoría<select name="category"><option>Comida</option><option>Cafés</option><option>Transporte local</option><option>Transporte largo</option><option>Actividades</option><option>Compras</option><option>Extras</option><option>Lavandería</option><option>Otros</option></select></label>
+        <button class="primary-button" value="default" type="submit">Guardar gasto</button>
+    </form>
+</dialog>
+
+<section id="guia" class="section page-section guide-section">
+    <div class="section-heading"><div><span class="kicker">Fuente maestra</span><h2>Guía completa</h2></div><span class="section-count">12 secciones</span></div>
+    <p class="section-intro">Aquí está todo el contenido original: perfil, presupuesto, comida, sitios guardados y pendientes. Usa la búsqueda superior para encontrar cualquier dato.</p>
+    <div class="guide-accordion">
+        @foreach (var guideSection in travel.Sections.Where(item => !item.Title.StartsWith("5.") && !item.Title.StartsWith("6.") && !item.Title.StartsWith("7.") && item.Title != "Resumen del viaje"))
+        {
+            <details class="guide-card searchable" data-search="@guideSection.Title @string.Join(" ", guideSection.Blocks.Select(block => block.Text ?? string.Join(" ", block.Rows?.SelectMany(row => row) ?? [])))">
+                <summary><span>@IconFor(guideSection.Title)</span><strong>@guideSection.Title</strong><i>⌄</i></summary>
+                <div class="guide-content">
+                    <ul class="guide-list">
+                    @foreach (var block in guideSection.Blocks)
+                    {
+                        if (block.Type == "heading")
+                        {
+                            <li class="guide-subheading"><h3>@block.Text</h3></li>
+                        }
+                        else if (block.Type == "paragraph")
+                        {
+                            <li class="guide-paragraph">@block.Text</li>
+                        }
+                        else if (block.Type == "listItem")
+                        {
+                            <li><span class="item-icon">@IconFor(block.Text ?? string.Empty)</span><span>@block.Text</span></li>
+                        }
+                        else if (block.Type == "table" && block.Headers is not null && block.Rows is not null)
+                        {
+                            <li class="table-wrap"><table><thead><tr>@foreach (var header in block.Headers) { <th>@header</th> }</tr></thead><tbody>@foreach (var row in block.Rows) { <tr>@foreach (var cell in row) { <td>@cell</td> }</tr> }</tbody></table></li>
+                        }
+                    }
+                    </ul>
+                </div>
+            </details>
+        }
+    </div>
+</section>
+
+<footer class="app-footer">
+    <span>東</span><p><strong>Asia 2026 Travel Hub</strong>Tu guía completa, siempre contigo.</p>
+</footer>
